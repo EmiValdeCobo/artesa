@@ -37,14 +37,14 @@ export function TooltipFlotante({ visible, x, y, clave, contenedor, children }) 
 export function TooltipContenido({ etiqueta, categoria, valor, unidad, filas = [] }) {
   return (
     <>
-      <p className="text-xs font-semibold">{etiqueta}</p>
+      <p className="text-label-sm font-semibold">{etiqueta}</p>
       <p className="mt-1.5 text-overline uppercase text-background/75">{categoria}</p>
       <p className="flex items-baseline gap-1.5 leading-tight">
         <span className="text-h2 font-bold tabular-nums">{valor}</span>
         {unidad && <span className="text-label-sm text-background/75">{unidad}</span>}
       </p>
       {filas.length > 0 && (
-        <dl className="mt-2 space-y-0.5 border-t border-background/25 pt-2 text-xs">
+        <dl className="mt-2 space-y-0.5 border-t border-background/25 pt-2 text-body-sm">
           {filas.map(([nombre, dato]) => (
             <div key={nombre} className="flex justify-between gap-6">
               <dt className="text-background/70">{nombre}</dt>

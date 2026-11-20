@@ -315,7 +315,7 @@ export default function EmpleadosPage() {
             <p className="font-semibold text-fg">
               {e.apellidos}, {e.nombres}
             </p>
-            <p className="text-xs text-fg-muted">
+            <p className="text-body-sm text-fg-muted">
               DUI: <span className="font-mono">{e.dui}</span>
               {e.nit ? ` · NIT: ${e.nit}` : ''}
             </p>
@@ -330,7 +330,7 @@ export default function EmpleadosPage() {
         render: (e) => (
           <div>
             <p className="font-medium text-fg">{e.puesto?.nombre || '—'}</p>
-            <p className="text-xs text-fg-muted">{e.sucursal?.nombre || '—'}</p>
+            <p className="text-body-sm text-fg-muted">{e.sucursal?.nombre || '—'}</p>
           </div>
         ),
       },
@@ -350,7 +350,7 @@ export default function EmpleadosPage() {
         tipo: 'fecha',
         valorOrden: (e) => e.fecha_ingreso,
         render: (e) => (
-          <span className="text-xs text-fg-muted">
+          <span className="text-body-sm text-fg-muted">
             {formatoFecha(e.fecha_ingreso)}
           </span>
         ),
@@ -361,7 +361,7 @@ export default function EmpleadosPage() {
         tipo: 'texto',
         valorOrden: (e) => e.usuario?.username || '',
         render: (e) => (
-          <span className="text-xs text-fg-muted">
+          <span className="text-body-sm text-fg-muted">
             {e.usuario?.username ? (
               <span className="inline-flex items-center gap-1 text-primary-text font-medium">
                 <Shield size={12} aria-hidden="true" />
@@ -495,7 +495,7 @@ export default function EmpleadosPage() {
             value={filtroTexto}
             onChange={(e) => setFiltroTexto(e.target.value)}
             placeholder="Buscar por nombre, apellido, DUI…"
-            className="input w-full text-xs"
+            className="input w-full text-body"
           />
 
           <Select
@@ -552,10 +552,10 @@ export default function EmpleadosPage() {
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary-text">
+              <p className="text-label-sm font-semibold uppercase tracking-widest text-primary-text">
                 Gestión · RR. HH.
               </p>
-              <h2 id="modal-empleado-titulo" className="mt-1 text-xl font-semibold text-fg">
+              <h2 id="modal-empleado-titulo" className="mt-1 text-h2 font-semibold text-fg">
                 {empleadoEditando ? 'Editar empleado' : 'Registrar nuevo empleado'}
               </h2>
             </div>
@@ -563,7 +563,7 @@ export default function EmpleadosPage() {
               type="button"
               onClick={() => setModalAbierto(false)}
               className="rounded-md p-1.5 text-fg-muted hover:bg-muted hover:text-fg"
-              aria-label="Cerrar modal"
+              aria-label="Cerrar"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -572,7 +572,7 @@ export default function EmpleadosPage() {
           <form onSubmit={handleGuardar} className="space-y-4 p-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="emp-nombres" className="block text-sm font-medium text-fg">
+                <label htmlFor="emp-nombres" className="block text-label font-medium text-fg">
                   Nombres <span className="text-danger-text">*</span>
                 </label>
                 <input
@@ -585,12 +585,12 @@ export default function EmpleadosPage() {
                   required
                 />
                 {erroresForm.nombres && (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.nombres}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.nombres}</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="emp-apellidos" className="block text-sm font-medium text-fg">
+                <label htmlFor="emp-apellidos" className="block text-label font-medium text-fg">
                   Apellidos <span className="text-danger-text">*</span>
                 </label>
                 <input
@@ -603,14 +603,14 @@ export default function EmpleadosPage() {
                   required
                 />
                 {erroresForm.apellidos && (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.apellidos}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.apellidos}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="emp-dui" className="block text-sm font-medium text-fg">
+                <label htmlFor="emp-dui" className="block text-label font-medium text-fg">
                   DUI <span className="text-danger-text">*</span>
                 </label>
                 <input
@@ -625,15 +625,15 @@ export default function EmpleadosPage() {
                   required
                 />
                 {erroresForm.dui ? (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.dui}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.dui}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-fg-muted">9 dígitos con guion.</p>
+                  <p className="mt-1 text-body-sm text-fg-muted">9 dígitos con guion.</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="emp-nit" className="block text-sm font-medium text-fg">
-                  NIT <span className="text-xs text-fg-muted">(Opcional si está homologado)</span>
+                <label htmlFor="emp-nit" className="block text-label font-medium text-fg">
+                  NIT <span className="text-label-sm text-fg-muted">(Opcional si está homologado)</span>
                 </label>
                 <input
                   id="emp-nit"
@@ -646,16 +646,16 @@ export default function EmpleadosPage() {
                   className={`input mt-1.5 w-full font-mono ${erroresForm.nit ? 'border-danger' : ''}`}
                 />
                 {erroresForm.nit ? (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.nit}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.nit}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-fg-muted">14 dígitos con guiones.</p>
+                  <p className="mt-1 text-body-sm text-fg-muted">14 dígitos con guiones.</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-fg">
+                <label className="block text-label font-medium text-fg">
                   Sucursal asignada <span className="text-danger-text">*</span>
                 </label>
                 <div className="mt-1.5">
@@ -669,12 +669,12 @@ export default function EmpleadosPage() {
                   />
                 </div>
                 {erroresForm.idSucursal && (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.idSucursal}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.idSucursal}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-fg">
+                <label className="block text-label font-medium text-fg">
                   Puesto de trabajo <span className="text-danger-text">*</span>
                 </label>
                 <div className="mt-1.5">
@@ -688,18 +688,18 @@ export default function EmpleadosPage() {
                   />
                 </div>
                 {erroresForm.idPuesto && (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.idPuesto}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.idPuesto}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="emp-salario" className="block text-sm font-medium text-fg">
+                <label htmlFor="emp-salario" className="block text-label font-medium text-fg">
                   Salario nominal pactado ($) <span className="text-danger-text">*</span>
                 </label>
                 <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-fg-muted">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-semibold text-fg-muted">
                     $
                   </span>
                   <input
@@ -716,16 +716,16 @@ export default function EmpleadosPage() {
                   />
                 </div>
                 {erroresForm.salarioNominal ? (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.salarioNominal}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.salarioNominal}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-fg-muted">
+                  <p className="mt-1 text-body-sm text-fg-muted">
                     Base mensual sobre la cual se calculan ISSS, AFP y Renta.
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="emp-fecha" className="block text-sm font-medium text-fg">
+                <label htmlFor="emp-fecha" className="block text-label font-medium text-fg">
                   Fecha de ingreso <span className="text-danger-text">*</span>
                 </label>
                 <input
@@ -737,14 +737,14 @@ export default function EmpleadosPage() {
                   required
                 />
                 {erroresForm.fechaIngreso && (
-                  <p className="mt-1 text-xs text-danger-text">{erroresForm.fechaIngreso}</p>
+                  <p className="mt-1 text-body-sm text-danger-text">{erroresForm.fechaIngreso}</p>
                 )}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-fg">
-                Usuario de sistema vinculado <span className="text-xs text-fg-muted">(Opcional)</span>
+              <label className="block text-label font-medium text-fg">
+                Usuario de sistema vinculado <span className="text-label-sm text-fg-muted">(Opcional)</span>
               </label>
               <div className="mt-1.5">
                 <Select
@@ -754,9 +754,9 @@ export default function EmpleadosPage() {
                 />
               </div>
               {erroresForm.idUsuario ? (
-                <p className="mt-1 text-xs text-danger-text">{erroresForm.idUsuario}</p>
+                <p className="mt-1 text-body-sm text-danger-text">{erroresForm.idUsuario}</p>
               ) : (
-                <p className="mt-1 text-xs text-fg-muted">
+                <p className="mt-1 text-body-sm text-fg-muted">
                   Vincula este empleado a una cuenta de usuario para trazabilidad en turnos y ventas.
                 </p>
               )}

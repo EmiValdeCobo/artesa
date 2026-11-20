@@ -472,7 +472,7 @@ export default function Carrito({
               <p className="text-label-sm font-semibold uppercase tracking-widest text-primary-text">
                 Operación · Punto de venta
               </p>
-              <h2 id="titulo-afiliar-cliente-pos" className="mt-1 text-xl font-semibold text-fg">
+              <h2 id="titulo-afiliar-cliente-pos" className="mt-1 text-h2 font-semibold text-fg">
                 Registrar y afiliar cliente al pedido
               </h2>
             </div>

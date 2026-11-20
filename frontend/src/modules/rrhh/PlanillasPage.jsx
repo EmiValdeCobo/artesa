@@ -168,13 +168,13 @@ export default function PlanillasPage() {
           <div>
             <p className="font-semibold text-fg">
               {p.periodo_inicio ? formatoMes(p.periodo_inicio.slice(0, 7)) : '—'}
-              <span className="ml-2 text-xs font-normal text-fg-muted">
+              <span className="ml-2 text-label-sm font-normal text-fg-muted">
                 {p.tipo_periodo === 'QUINCENAL'
                   ? `Quincena ${Number(p.periodo_inicio?.slice(8, 10)) <= 15 ? 1 : 2}`
                   : 'Mensual'}
               </span>
             </p>
-            <p className="text-xs text-fg-muted">
+            <p className="text-body-sm text-fg-muted">
               {formatoFecha(p.periodo_inicio)} al {formatoFecha(p.periodo_fin)}
             </p>
           </div>
@@ -194,7 +194,7 @@ export default function PlanillasPage() {
         tipo: 'numero',
         valorOrden: (p) => p.empleados ?? 0,
         render: (p) => (
-          <span className="inline-flex rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-fg border border-line">
+          <span className="inline-flex rounded-full bg-surface px-2.5 py-0.5 text-label-sm font-semibold text-fg border border-line">
             {p.empleados || 0}
           </span>
         ),
@@ -347,7 +347,7 @@ export default function PlanillasPage() {
               type="month"
               value={filtroPeriodo}
               onChange={(e) => cambiarFiltro('mes', e.target.value)}
-              className="input w-full text-xs"
+              className="input w-full text-body"
               placeholder="Filtrar por mes"
             />
           </div>
@@ -378,10 +378,10 @@ export default function PlanillasPage() {
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary-text">
+              <p className="text-label-sm font-semibold uppercase tracking-widest text-primary-text">
                 Gestión · RR. HH.
               </p>
-              <h2 id="modal-crear-planilla-titulo" className="mt-1 text-xl font-semibold text-fg">
+              <h2 id="modal-crear-planilla-titulo" className="mt-1 text-h2 font-semibold text-fg">
                 Nueva planilla de sueldos
               </h2>
             </div>
@@ -397,7 +397,7 @@ export default function PlanillasPage() {
 
           <form onSubmit={handleCrearPlanilla} className="space-y-4 p-5">
             <div>
-              <label className="block text-sm font-medium text-fg">
+              <label className="block text-label font-medium text-fg">
                 Sucursal <span className="text-danger-text">*</span>
               </label>
               <div className="mt-1.5">
@@ -414,7 +414,7 @@ export default function PlanillasPage() {
             </div>
 
             <div>
-              <label htmlFor="crear-periodo" className="block text-sm font-medium text-fg">
+              <label htmlFor="crear-periodo" className="block text-label font-medium text-fg">
                 Mes a liquidar (AAAA-MM) <span className="text-danger-text">*</span>
               </label>
               <input
@@ -429,7 +429,7 @@ export default function PlanillasPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-fg">
+                <label className="block text-label font-medium text-fg">
                   Tipo de planilla <span className="text-danger-text">*</span>
                 </label>
                 <div className="mt-1.5">
@@ -445,7 +445,7 @@ export default function PlanillasPage() {
               </div>
               {formCrear.tipoPeriodo === 'QUINCENAL' && (
                 <div>
-                  <label className="block text-sm font-medium text-fg">
+                  <label className="block text-label font-medium text-fg">
                     Quincena <span className="text-danger-text">*</span>
                   </label>
                   <div className="mt-1.5">
@@ -461,7 +461,7 @@ export default function PlanillasPage() {
                 </div>
               )}
             </div>
-            <p className="text-xs text-fg-muted">
+            <p className="text-body-sm text-fg-muted">
               {formCrear.tipoPeriodo === 'QUINCENAL'
                 ? 'Se liquida la mitad del salario mensual con el tope de ISSS y la tabla de Renta quincenales.'
                 : 'Se liquida el salario mensual completo con la tabla de Renta mensual.'}

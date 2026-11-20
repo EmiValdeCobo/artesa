@@ -109,7 +109,7 @@ export default function LoginPage() {
         <div className="anim-subir flex flex-1 items-center justify-center py-8" style={{ '--retardo': '120ms' }}>
           <IlustracionMostrador />
         </div>
-        <p className="anim-subir font-display text-xl italic text-secondary" style={{ '--retardo': '220ms' }}>
+        <p className="anim-subir font-display text-h2 italic text-secondary" style={{ '--retardo': '220ms' }}>
           Hecho con dedicación.
         </p>
       </aside>
@@ -167,7 +167,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <footer className="mx-auto w-full max-w-[24rem] pb-6 text-xs text-fg-muted">© 2026 artesa · Sistema ERP &amp; POS</footer>
+        <footer className="mx-auto w-full max-w-[24rem] pb-6 text-body-sm text-fg-muted">© 2026 artesa · Sistema ERP &amp; POS</footer>
       </main>
     </div>
   );

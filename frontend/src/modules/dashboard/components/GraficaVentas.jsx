@@ -25,7 +25,7 @@ function useAncho(ref) {
 
 export function LeyendaVentas({ className = '' }) {
   return (
-    <ul className={`flex flex-wrap items-center gap-4 text-xs font-medium text-fg-muted ${className}`}>
+    <ul className={`flex flex-wrap items-center gap-4 text-label-sm font-medium text-fg-muted ${className}`}>
       <li className="flex items-center gap-1.5">
         <svg width="12" height="12" aria-hidden="true" className="border border-(--chart-focus)"><defs><pattern id="ley-rayas" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" className="fill-(--chart-focus)" fillOpacity=".28" /><rect width="2.5" height="5" className="fill-(--chart-focus)" /></pattern></defs><rect width="12" height="12" fill="url(#ley-rayas)" /></svg>
         Hoy (en curso)

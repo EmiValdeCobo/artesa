@@ -315,7 +315,7 @@ export default function PuestosPage() {
               value={filtroTexto}
               onChange={(e) => setFiltroTexto(e.target.value)}
               placeholder="Buscar por nombre de puesto…"
-              className="input w-full text-xs"
+              className="input w-full text-body"
             />
           </div>
           <div className="w-full sm:w-48">
@@ -360,10 +360,10 @@ export default function PuestosPage() {
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary-text">
+              <p className="text-label-sm font-semibold uppercase tracking-widest text-primary-text">
                 Gestión · RR. HH.
               </p>
-              <h2 id="modal-puesto-titulo" className="mt-1 text-xl font-semibold text-fg">
+              <h2 id="modal-puesto-titulo" className="mt-1 text-h2 font-semibold text-fg">
                 {puestoEditando ? 'Editar puesto' : 'Nuevo puesto de trabajo'}
               </h2>
             </div>
@@ -371,7 +371,7 @@ export default function PuestosPage() {
               type="button"
               onClick={() => setModalAbierto(false)}
               className="rounded-md p-1.5 text-fg-muted hover:bg-muted hover:text-fg"
-              aria-label="Cerrar modal"
+              aria-label="Cerrar"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -379,7 +379,7 @@ export default function PuestosPage() {
 
           <form onSubmit={handleGuardar} className="space-y-4 p-5">
             <div>
-              <label htmlFor="puesto-nombre" className="block text-sm font-medium text-fg">
+              <label htmlFor="puesto-nombre" className="block text-label font-medium text-fg">
                 Nombre del puesto <span className="text-danger-text">*</span>
               </label>
               <input
@@ -393,16 +393,16 @@ export default function PuestosPage() {
                 required
               />
               {erroresForm.nombre && (
-                <p className="mt-1 text-xs text-danger-text">{erroresForm.nombre}</p>
+                <p className="mt-1 text-body-sm text-danger-text">{erroresForm.nombre}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="puesto-salario" className="block text-sm font-medium text-fg">
+              <label htmlFor="puesto-salario" className="block text-label font-medium text-fg">
                 Salario base mensual ($) <span className="text-danger-text">*</span>
               </label>
               <div className="relative mt-1.5">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-fg-muted">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-semibold text-fg-muted">
                   $
                 </span>
                 <input
@@ -419,9 +419,9 @@ export default function PuestosPage() {
                 />
               </div>
               {erroresForm.salarioBase ? (
-                <p className="mt-1 text-xs text-danger-text">{erroresForm.salarioBase}</p>
+                <p className="mt-1 text-body-sm text-danger-text">{erroresForm.salarioBase}</p>
               ) : (
-                <p className="mt-1 text-xs text-fg-muted">
+                <p className="mt-1 text-body-sm text-fg-muted">
                   Salario base de referencia conforme a ley o política de la empresa.
                 </p>
               )}
