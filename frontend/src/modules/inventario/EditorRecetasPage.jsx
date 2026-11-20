@@ -12,6 +12,7 @@ import BannerError from '../../components/feedback/BannerError.jsx';
 import EstadoVacio from '../../components/feedback/EstadoVacio.jsx';
 import Skeleton from '../../components/feedback/Skeleton.jsx';
 import EncabezadoPagina from '../../components/display/EncabezadoPagina.jsx';
+import Table from '../../components/ui/Table.jsx';
 import { Button, Card, Select } from '../../components/ui/index.js';
 import { formatoDinero, formatearUnidades, enteroParaInput } from '../../utils/formato.js';
 import { traducirError } from '../../errors/traducirError.js';
@@ -577,6 +578,188 @@ export default function EditorRecetasPage() {
     }
   }
 
+  const columnasFichaTecnica = useMemo(() => [
+    {
+      clave: 'insumo',
+      titulo: 'Insumo',
+      ordenable: false,
+      render: (c) => {
+        const insumoCat = insumos.find((i) => Number(i.id_insumo) === Number(c.id_insumo));
+        const isInactivo = c.activo === false || (insumoCat && insumoCat.activo === false);
+        return (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-medium text-fg">{c.nombre_insumo}</span>
+            {isInactivo && (
+              <span
+                title="Insumo inactivo en el catálogo. Se conserva en la receta pero requiere reactivarse para operar."
+                className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-label-sm text-warning-text"
+              >
+                <AlertTriangle size={12} aria-hidden="true" />
+                Insumo inactivo
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      clave: 'codigo_unidad',
+      titulo: 'Unidad',
+      ordenable: false,
+      render: (c) => <span className="font-mono text-body-sm text-fg-muted">{c.codigo_unidad}</span>,
+    },
+    {
+      clave: 'cantidad_requerida',
+      titulo: 'Cantidad Requerida',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => <span className="font-medium tabular-nums text-fg">{formatearUnidades(c.cantidad_requerida)}</span>,
+    },
+    {
+      clave: 'costo_promedio',
+      titulo: 'Costo Unit.',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => <span className="tabular-nums text-fg-muted">{verCostos ? formatoDinero(c.costo_promedio) : '—'}</span>,
+    },
+    {
+      clave: 'subtotal',
+      titulo: 'Subtotal',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => {
+        const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
+        return verCostos ? (
+          <div className="flex items-center justify-end gap-1.5 font-medium tabular-nums text-fg">
+            {Number(c.costo_promedio || 0) === 0 && (
+              <span
+                title="Insumo sin compras registradas (costo $0.00)"
+                className="inline-flex items-center whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-label-sm font-normal text-warning-text"
+              >
+                Sin costo base
+              </span>
+            )}
+            <span>{formatoDinero(subtotal)}</span>
+          </div>
+        ) : '—';
+      },
+    },
+    {
+      clave: 'proporcion',
+      titulo: 'Proporción',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => {
+        const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
+        const costoTotalNum = Number(costoTotal);
+        const subtotalNum = Number(subtotal);
+        const pctCosto = (costoTotalNum > 0 && subtotalNum > 0)
+          ? ((subtotalNum / costoTotalNum) * 100).toFixed(1)
+          : '0.0';
+        return verCostos ? (
+          <div className="flex items-center justify-end gap-2 tabular-nums text-fg-muted">
+            <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-muted sm:block">
+              <div className="h-full rounded-full bg-chart-neutral" style={{ width: `${Math.min(100, Number(pctCosto))}%` }} />
+            </div>
+            <span>{pctCosto}%</span>
+          </div>
+        ) : '—';
+      },
+    },
+  ], [insumos, verCostos, costoTotal]);
+
+  const columnasEdicion = useMemo(() => [
+    {
+      clave: 'insumo',
+      titulo: 'Insumo',
+      ordenable: false,
+      render: (c) => {
+        const insumoCat = insumos.find((i) => Number(i.id_insumo) === Number(c.id_insumo));
+        const isInactivo = c.activo === false || (insumoCat && insumoCat.activo === false);
+        return (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-medium text-fg">{c.nombre_insumo}</span>
+            {isInactivo && (
+              <span
+                title="Insumo inactivo en el catálogo. Se conserva en la receta pero requiere reactivarse para operar."
+                className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-label-sm text-warning-text"
+              >
+                <AlertTriangle size={12} aria-hidden="true" />
+                Insumo inactivo
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      clave: 'codigo_unidad',
+      titulo: 'Unidad',
+      ordenable: false,
+      render: (c) => <span className="font-mono text-body-sm text-fg-muted">{c.codigo_unidad}</span>,
+    },
+    {
+      clave: 'cantidad_requerida',
+      titulo: 'Cantidad Requerida',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => (
+        tiene('INV_GESTIONAR_RECETAS') ? (
+          <input
+            id={`cantidad-receta-${c.id_insumo}`}
+            type="number"
+            min="1"
+            step="1"
+            className="input h-control-sm w-24 py-0 text-right tabular-nums"
+            value={c.cantidad_requerida}
+            onChange={(e) => handleCambiarCantidad(c.id_insumo, e.target.value)}
+          />
+        ) : (
+          <span className="tabular-nums">{formatearUnidades(c.cantidad_requerida)}</span>
+        )
+      ),
+    },
+    {
+      clave: 'subtotal',
+      titulo: 'Costo Subtotal',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => {
+        const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
+        return verCostos ? (
+          <div className="flex items-center justify-end gap-1.5 font-medium tabular-nums text-fg">
+            {Number(c.costo_promedio || 0) === 0 && (
+              <span
+                title="Insumo sin compras registradas (costo $0.00)"
+                className="inline-flex items-center whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-label-sm font-normal text-warning-text"
+              >
+                Sin costo base
+              </span>
+            )}
+            <span>{formatoDinero(subtotal)}</span>
+          </div>
+        ) : '—';
+      },
+    },
+    ...(tiene('INV_GESTIONAR_RECETAS') ? [{
+      clave: 'acciones',
+      titulo: '',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => (
+        <button
+          type="button"
+          className="grid size-control-sm place-items-center rounded-md text-fg-muted transition-colors hover:bg-danger-soft hover:text-danger-text"
+          title="Quitar ingrediente"
+          aria-label={`Quitar ingrediente ${c.insumo || c.nombre_insumo || ''}`}
+          onClick={() => handleQuitarInsumo(c.id_insumo)}
+        >
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      ),
+    }] : []),
+  ], [insumos, tiene, verCostos]);
+
   const handleVolver = async () => {
     if (hayCambios) {
       const confirmar = await confirm(
@@ -936,99 +1119,23 @@ export default function EditorRecetasPage() {
                   )}
 
                   {/* Tabla de Ficha Técnica (Solo lectura con proporciones) */}
-                  <div className="overflow-x-auto rounded-md border border-line">
-                    <table className="w-full text-left text-body">
-                      <thead className="border-b border-line bg-surface text-label-sm text-fg-muted">
-                        <tr>
-                          <th scope="col" className="px-4 py-3">Insumo</th>
-                          <th scope="col" className="px-3 py-3">Unidad</th>
-                          <th scope="col" className="px-3 py-3 text-right">Cantidad Requerida</th>
-                          <th scope="col" className="px-4 py-3 text-right">Costo Unit.</th>
-                          <th scope="col" className="px-4 py-3 text-right">Subtotal</th>
-                          <th scope="col" className="px-4 py-3 text-right">Proporción</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-line">
-                        {recetaComponentes.map((c) => {
-                          const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
-                          const insumoCat = insumos.find((i) => Number(i.id_insumo) === Number(c.id_insumo));
-                          const isInactivo = c.activo === false || (insumoCat && insumoCat.activo === false);
-                          const costoTotalNum = Number(costoTotal);
-                          const subtotalNum = Number(subtotal);
-                          const pctCosto = (costoTotalNum > 0 && subtotalNum > 0)
-                            ? ((subtotalNum / costoTotalNum) * 100).toFixed(1)
-                            : '0.0';
-
-                          return (
-                            <tr key={c.id_insumo} className={`hover:bg-muted ${isInactivo ? 'bg-warning-soft/60' : ''}`}>
-                              <td className="px-4 py-3 font-medium text-fg">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span>{c.nombre_insumo}</span>
-                                  {isInactivo && (
-                                    <span
-                                      title="Insumo inactivo en el catálogo. Se conserva en la receta pero requiere reactivarse para operar."
-                                      className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-label-sm text-warning-text"
-                                    >
-                                      <AlertTriangle size={12} aria-hidden="true" />
-                                      Insumo inactivo
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-3 py-3 font-mono text-body-sm text-fg-muted">
-                                {c.codigo_unidad}
-                              </td>
-                              <td className="px-3 py-3 text-right font-medium tabular-nums text-fg">
-                                {formatearUnidades(c.cantidad_requerida)}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg-muted">
-                                {verCostos ? formatoDinero(c.costo_promedio) : '—'}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-fg">
-                                {verCostos ? (
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    {Number(c.costo_promedio || 0) === 0 && (
-                                      <span
-                                        title="Insumo sin compras registradas (costo $0.00)"
-                                        className="inline-flex items-center whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-label-sm font-normal text-warning-text"
-                                      >
-                                        Sin costo base
-                                      </span>
-                                    )}
-                                    <span>{formatoDinero(subtotal)}</span>
-                                  </div>
-                                ) : '—'}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg-muted">
-                                {verCostos ? (
-                                  <div className="flex items-center justify-end gap-2">
-                                    <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-muted sm:block">
-                                      <div
-                                        className="h-full rounded-full bg-chart-neutral"
-                                        style={{ width: `${Math.min(100, Number(pctCosto))}%` }}
-                                      />
-                                    </div>
-                                    <span>{pctCosto}%</span>
-                                  </div>
-                                ) : '—'}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                      <tfoot>
-                        <tr className="border-t-2 border-line-strong font-semibold">
-                          <td colSpan={4} className="px-4 py-3 text-right text-label text-fg-muted">
-                            Costo Teórico Total:
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg">
-                            {verCostos ? formatoDinero(costoTotal) : '—'}
-                          </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-fg-muted">100%</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
+                  <Table
+                    columnas={columnasFichaTecnica}
+                    filas={recetaComponentes}
+                    idFila="id_insumo"
+                    idTabla="inventario_receta_ficha_tecnica"
+                    paginacion={false}
+                    scrollVertical={false}
+                    horizontal={true}
+                    minAncho="min-w-[600px]"
+                    apilarEnMovil={false}
+                    etiqueta="Ficha técnica de receta"
+                    pie={{
+                      insumo: 'Costo Teórico Total:',
+                      subtotal: verCostos ? formatoDinero(costoTotal) : '—',
+                      proporcion: '100%',
+                    }}
+                  />
 
                   {/* Pie Ficha Técnica */}
                   {tiene('INV_GESTIONAR_RECETAS') && (
@@ -1124,106 +1231,22 @@ export default function EditorRecetasPage() {
 
                   {/* Tabla editable de componentes */}
                   {hayComponentes ? (
-                    <div className="overflow-x-auto rounded-md border border-line">
-                      <table className="w-full text-left text-body">
-                        <thead className="border-b border-line bg-surface text-label-sm text-fg-muted">
-                          <tr>
-                            <th scope="col" className="px-4 py-3">Insumo</th>
-                            <th scope="col" className="px-3 py-3">Unidad</th>
-                            <th scope="col" className="px-3 py-3 text-right">Cantidad Requerida</th>
-                            <th scope="col" className="px-4 py-3 text-right">Costo Subtotal</th>
-                            {tiene('INV_GESTIONAR_RECETAS') && (
-                              <th scope="col" className="px-3 py-3 text-right" aria-label="Acciones" />
-                            )}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-line">
-                          {recetaComponentes.map((c) => {
-                            const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
-                            const insumoCat = insumos.find((i) => Number(i.id_insumo) === Number(c.id_insumo));
-                            const isInactivo = c.activo === false || (insumoCat && insumoCat.activo === false);
-
-                            return (
-                              <tr key={c.id_insumo} className={`hover:bg-muted ${isInactivo ? 'bg-warning-soft/60' : ''}`}>
-                                <td className="px-4 py-3 font-medium text-fg">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span>{c.nombre_insumo}</span>
-                                    {isInactivo && (
-                                      <span
-                                        title="Insumo inactivo en el catálogo. Se conserva en la receta pero requiere reactivarse para operar."
-                                        className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-label-sm text-warning-text"
-                                      >
-                                        <AlertTriangle size={12} aria-hidden="true" />
-                                        Insumo inactivo
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                                <td className="px-3 py-3 font-mono text-body-sm text-fg-muted">
-                                  {c.codigo_unidad}
-                                </td>
-                                <td className="px-3 py-3 text-right">
-                                  {tiene('INV_GESTIONAR_RECETAS') ? (
-                                    <input
-                                      id={`cantidad-receta-${c.id_insumo}`}
-                                      type="number"
-                                      min="1"
-                                      step="1"
-                                      className="input h-control-sm w-24 py-0 text-right tabular-nums"
-                                      value={c.cantidad_requerida}
-                                      onChange={(e) =>
-                                        handleCambiarCantidad(c.id_insumo, e.target.value)
-                                      }
-                                    />
-                                  ) : (
-                                    <span className="tabular-nums">{formatearUnidades(c.cantidad_requerida)}</span>
-                                  )}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-fg">
-                                  {verCostos ? (
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      {Number(c.costo_promedio || 0) === 0 && (
-                                        <span
-                                          title="Insumo sin compras registradas (costo $0.00)"
-                                          className="inline-flex items-center whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-label-sm font-normal text-warning-text"
-                                        >
-                                          Sin costo base
-                                        </span>
-                                      )}
-                                      <span>{formatoDinero(subtotal)}</span>
-                                    </div>
-                                  ) : '—'}
-                                </td>
-                                {tiene('INV_GESTIONAR_RECETAS') && (
-                                  <td className="px-3 py-3 text-right">
-                                    <button
-                                      type="button"
-                                      className="grid size-control-sm place-items-center rounded-md text-fg-muted transition-colors hover:bg-danger-soft hover:text-danger-text"
-                                      title="Quitar ingrediente"
-                                      aria-label={`Quitar ingrediente ${c.insumo || c.nombre_insumo || ''}`}
-                                      onClick={() => handleQuitarInsumo(c.id_insumo)}
-                                    >
-                                      <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                                    </button>
-                                  </td>
-                                )}
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                        <tfoot>
-                          <tr className="border-t-2 border-line-strong font-semibold">
-                            <td colSpan={3} className="px-4 py-3 text-right text-label text-fg-muted">
-                              Costo Teórico Total:
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg">
-                              {verCostos ? formatoDinero(costoTotal) : '—'}
-                            </td>
-                            {tiene('INV_GESTIONAR_RECETAS') && <td />}
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>
+                    <Table
+                      columnas={columnasEdicion}
+                      filas={recetaComponentes}
+                      idFila="id_insumo"
+                      idTabla="inventario_receta_constructor"
+                      paginacion={false}
+                      scrollVertical={false}
+                      horizontal={true}
+                      minAncho="min-w-[600px]"
+                      apilarEnMovil={false}
+                      etiqueta="Ingredientes de la receta en edición"
+                      pie={{
+                        insumo: 'Costo Teórico Total:',
+                        subtotal: verCostos ? formatoDinero(costoTotal) : '—',
+                      }}
+                    />
                   ) : (
                     <EstadoVacio
                       icono={FlaskConical}

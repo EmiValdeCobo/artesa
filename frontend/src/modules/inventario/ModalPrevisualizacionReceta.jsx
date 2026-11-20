@@ -6,6 +6,7 @@ import BannerError from '../../components/feedback/BannerError.jsx';
 import Skeleton from '../../components/feedback/Skeleton.jsx';
 import Insignia from '../../components/branding/Insignia.jsx';
 import AccionConTooltip from '../../components/display/AccionConTooltip.jsx';
+import Table from '../../components/ui/Table.jsx';
 import { BotonIcono, Button } from '../../components/ui/index.js';
 import { ICONOS } from '../../config/iconos.js';
 import { formatoDinero, formatearUnidades } from '../../utils/formato.js';
@@ -67,6 +68,62 @@ export default function ModalPrevisualizacionReceta({ producto, categoriaNombre,
   }, [onCerrar]);
 
   const costoTotal = useMemo(() => calcularCostoReceta(componentes), [componentes]);
+
+  const columnas = useMemo(() => [
+    {
+      clave: 'insumo',
+      titulo: 'Ingrediente',
+      ordenable: false,
+      render: (c) => <span className="font-medium text-fg">{c.nombre_insumo || c.insumo}</span>,
+    },
+    {
+      clave: 'cantidad_requerida',
+      titulo: 'Cantidad',
+      alinear: 'center',
+      ordenable: false,
+      render: (c) => (
+        <span className="inline-flex items-center gap-1 tabular-nums text-fg">
+          <span>{formatearUnidades(c.cantidad_requerida)}</span>
+          <span className="text-label-sm uppercase text-fg-muted">
+            {c.codigo_unidad || c.unidad || 'UND'}
+          </span>
+        </span>
+      ),
+    },
+    {
+      clave: 'costo_promedio',
+      titulo: 'Costo Unit.',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => {
+        const costoUnitarioCero = !c.costo_promedio || Number(c.costo_promedio) === 0;
+        return tienePermisoCostos ? (
+          <span className={`tabular-nums ${costoUnitarioCero ? 'text-fg-muted' : 'text-fg'}`}>
+            {formatoDinero(c.costo_promedio)}
+          </span>
+        ) : (
+          <span className="text-fg-muted">—</span>
+        );
+      },
+    },
+    {
+      clave: 'subtotal',
+      titulo: 'Subtotal',
+      alinear: 'right',
+      ordenable: false,
+      render: (c) => {
+        const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
+        const subtotalCero = !subtotal || Number(subtotal) === 0;
+        return tienePermisoCostos ? (
+          <span className={`font-medium tabular-nums ${subtotalCero ? 'text-fg-muted' : 'text-fg'}`}>
+            {formatoDinero(subtotal)}
+          </span>
+        ) : (
+          <span className="text-fg-muted">—</span>
+        );
+      },
+    },
+  ], [tienePermisoCostos]);
   const margen = useMemo(() => calcularMargen(producto.precio_venta, costoTotal), [producto.precio_venta, costoTotal]);
 
   const badgeMargenClass = (pct) => {
@@ -184,71 +241,23 @@ export default function ModalPrevisualizacionReceta({ producto, categoriaNombre,
             Este producto aún no tiene ingredientes registrados en su receta.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-md border border-line bg-surface">
-            <div className="max-h-72 overflow-y-auto scroll-fino">
-              <table className="w-full border-collapse text-left text-body">
-                <thead className="sticky top-0 z-10 border-b border-line bg-surface text-label-sm text-fg-muted">
-                  <tr>
-                    <th className="py-3 px-4">Ingrediente</th>
-                    <th className="py-3 px-4 text-center">Cantidad</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Costo Unit.</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line text-fg">
-                  {componentes.map((c) => {
-                    const subtotal = calcularSubtotalLinea(c.cantidad_requerida, c.costo_promedio);
-                    const costoUnitarioCero = !c.costo_promedio || Number(c.costo_promedio) === 0;
-                    const subtotalCero = !subtotal || Number(subtotal) === 0;
-
-                    return (
-                      <tr key={c.id_insumo} className="transition-colors hover:bg-muted">
-                        <td className="py-3 px-4 font-medium text-fg">
-                          {c.nombre_insumo || c.insumo}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          <span className="inline-flex items-center gap-1 tabular-nums text-fg">
-                            <span>{formatearUnidades(c.cantidad_requerida)}</span>
-                            <span className="text-label-sm uppercase text-fg-muted">
-                              {c.codigo_unidad || c.unidad || 'UND'}
-                            </span>
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
-                          {tienePermisoCostos ? (
-                            <span className={costoUnitarioCero ? 'text-fg-muted' : 'text-fg'}>
-                              {formatoDinero(c.costo_promedio)}
-                            </span>
-                          ) : (
-                            <span className="text-fg-muted">—</span>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">
-                          {tienePermisoCostos ? (
-                            <span className={subtotalCero ? 'text-fg-muted' : 'text-fg'}>
-                              {formatoDinero(subtotal)}
-                            </span>
-                          ) : (
-                            <span className="text-fg-muted">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-line-strong bg-surface">
-                    <td colSpan={3} className="px-4 py-3 text-right text-label text-fg-muted">
-                      COSTO TEÓRICO TOTAL:
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-fg">
-                      {tienePermisoCostos ? formatoDinero(costoTotal) : '—'}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
+          <Table
+            columnas={columnas}
+            filas={componentes}
+            idFila="id_insumo"
+            idTabla="inventario_receta_previsualizacion"
+            paginacion={false}
+            scrollVertical={true}
+            maxAltura="max-h-72"
+            scrollConPaginacion={true}
+            minAncho="min-w-full"
+            apilarEnMovil={false}
+            etiqueta="Ingredientes de la receta"
+            pie={{
+              insumo: 'Costo teórico total:',
+              subtotal: tienePermisoCostos ? formatoDinero(costoTotal) : '—',
+            }}
+          />
         )}
 
         </div>

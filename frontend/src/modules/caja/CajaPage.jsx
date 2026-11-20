@@ -791,6 +791,67 @@ export default function CajaPage() {
     });
   }, [objetivoCierre, formCierre]);
 
+  const columnasConteo = useMemo(() => [
+    {
+      clave: 'medio',
+      titulo: 'Medio',
+      ordenable: false,
+      render: (fila) => (
+        <div>
+          <span className="flex items-center gap-2 font-medium text-fg">
+            <fila.icono size={16} strokeWidth={1.75} className="text-fg-subtle" aria-hidden="true" />
+            {fila.medio}
+          </span>
+          <span className="mt-0.5 block text-body-sm text-fg-muted">{fila.ayuda}</span>
+        </div>
+      ),
+    },
+    {
+      clave: 'esperadoCent',
+      titulo: 'Esperado',
+      alinear: 'right',
+      ordenable: false,
+      render: (fila) => (
+        <span className="tabular-nums text-fg-muted">{formatoCentavos(fila.esperadoCent)}</span>
+      ),
+    },
+    {
+      clave: 'contado',
+      titulo: 'Contado',
+      alinear: 'right',
+      ordenable: false,
+      render: (fila) => (
+        <>
+          <label htmlFor={`cierre-${fila.clave}`} className="sr-only">{fila.medio} contado ($)</label>
+          <InputMoneda
+            id={`cierre-${fila.clave}`}
+            valor={formCierre[fila.clave]}
+            onValor={(monto) => setFormCierre((f) => ({ ...f, [fila.clave]: monto }))}
+            vacioEsCero
+            className="ml-auto h-control-sm w-32"
+            aria-invalid={fila.diferencia === null ? true : undefined}
+            required
+          />
+        </>
+      ),
+    },
+    {
+      clave: 'diferencia',
+      titulo: 'Diferencia',
+      alinear: 'right',
+      ordenable: false,
+      render: (fila) => {
+        const dif = fila.diferencia;
+        const claseDif = dif === null ? 'text-fg-muted' : dif === 0n ? 'text-success-text' : 'text-danger-text';
+        return (
+          <span className={`font-semibold tabular-nums ${claseDif}`} aria-live="polite">
+            {dif === null ? '—' : `${dif > 0n ? '+' : ''}${formatoCentavos(dif)}`}
+          </span>
+        );
+      },
+    },
+  ], [formCierre]);
+
   // ─── Render principal ────────────────────────────────────────────────────────
   if (cargando) {
     return (
@@ -1401,51 +1462,18 @@ export default function CajaPage() {
                 </Button>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-line">
-                <table className="w-full min-w-[520px] text-body-sm">
-                  <thead className="bg-muted text-label-sm text-fg-muted">
-                    <tr>
-                      <th scope="col" className="px-4 py-2.5 text-left font-medium">Medio</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">Esperado</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">Contado</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">Diferencia</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {filasConteo.map((fila) => {
-                      const dif = fila.diferencia;
-                      const claseDif = dif === null ? 'text-fg-muted' : dif === 0n ? 'text-success-text' : 'text-danger-text';
-                      return (
-                        <tr key={fila.clave}>
-                          <th scope="row" className="px-4 py-3 text-left font-normal">
-                            <span className="flex items-center gap-2 font-medium text-fg">
-                              <fila.icono size={16} strokeWidth={1.75} className="text-fg-subtle" aria-hidden="true" />
-                              {fila.medio}
-                            </span>
-                            <span className="mt-0.5 block text-body-sm text-fg-muted">{fila.ayuda}</span>
-                          </th>
-                          <td className="px-4 py-3 text-right tabular-nums text-fg-muted">{formatoCentavos(fila.esperadoCent)}</td>
-                          <td className="px-4 py-3">
-                            <label htmlFor={`cierre-${fila.clave}`} className="sr-only">{fila.medio} contado ($)</label>
-                            <InputMoneda
-                              id={`cierre-${fila.clave}`}
-                              valor={formCierre[fila.clave]}
-                              onValor={(monto) => setFormCierre((f) => ({ ...f, [fila.clave]: monto }))}
-                              vacioEsCero
-                              className="ml-auto h-control-sm w-32"
-                              aria-invalid={dif === null ? true : undefined}
-                              required
-                            />
-                          </td>
-                          <td className={`px-4 py-3 text-right font-semibold tabular-nums ${claseDif}`} aria-live="polite">
-                            {dif === null ? '—' : `${dif > 0n ? '+' : ''}${formatoCentavos(dif)}`}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <Table
+                columnas={columnasConteo}
+                filas={filasConteo}
+                idFila="clave"
+                idTabla="caja_cuadres_conteo"
+                paginacion={false}
+                scrollVertical={false}
+                horizontal={true}
+                minAncho="min-w-[520px]"
+                apilarEnMovil={false}
+                etiqueta="Conteo por medio de pago"
+              />
               <p className="text-body-sm text-fg-muted">
                 La diferencia es orientativa; el resultado final (cuadrado, sobrante o faltante) lo calcula el sistema al cerrar.
               </p>

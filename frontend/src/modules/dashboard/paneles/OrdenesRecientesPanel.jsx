@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Coffee, ReceiptText, Store } from 'lucide-react';
 import AvisoError from '../../../components/feedback/AvisoError.jsx';
 import EstadoBadge from '../../../components/feedback/EstadoBadge.jsx';
+import Table from '../../../components/ui/Table.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { Cargando, Panel, Vacio } from '../components/Panel.jsx';
 import { formatoDinero, formatoEntero } from '../../../utils/formato.js';
@@ -47,6 +48,75 @@ export default function OrdenesRecientesPanel({ cols, orden, sucursal, hoyISO })
   else {
     const varias = datos.sucursales.length > 1;
     const badge = (o) => { const [tipo, texto] = ESTADOS[o.estado] ?? ['info', o.estado]; return <EstadoBadge tipo={tipo}>{texto}</EstadoBadge>; };
+
+    const columnas = [
+      {
+        clave: 'comprobante',
+        titulo: 'N° de orden',
+        ordenable: false,
+        render: (o) => (
+          puedeHistorial ? (
+            <Link to={`/pos/ventas?venta=${encodeURIComponent(o.id)}`} className="num whitespace-nowrap font-medium text-fg hover:underline">
+              {o.comprobante}
+            </Link>
+          ) : (
+            <span className="num whitespace-nowrap font-medium">{o.comprobante}</span>
+          )
+        ),
+      },
+      {
+        clave: 'hora',
+        titulo: 'Hora',
+        ordenable: false,
+        render: (o) => (
+          <time dateTime={o.fecha} className="num whitespace-nowrap text-fg-muted">
+            {cuando(o.fechaLocal, hoyISO)}
+          </time>
+        ),
+      },
+      {
+        clave: 'cliente',
+        titulo: 'Cliente',
+        ordenable: false,
+        render: (o) => (
+          <div className="max-w-48">
+            <p className="truncate" title={quien(o)}>{quien(o)}</p>
+            {varias && <p className="truncate text-label-sm text-fg-muted">{o.sucursal}</p>}
+          </div>
+        ),
+      },
+      {
+        clave: 'items',
+        titulo: 'Ítems',
+        alinear: 'right',
+        ordenable: false,
+        render: (o) => <span className="num tabular-nums">{formatoEntero(o.items)}</span>,
+      },
+      {
+        clave: 'metodoPago',
+        titulo: 'Pago',
+        ordenable: false,
+        render: (o) => <span className="whitespace-nowrap text-fg-muted">{METODOS[o.metodoPago] ?? '—'}</span>,
+      },
+      {
+        clave: 'estado',
+        titulo: 'Estado',
+        ordenable: false,
+        render: (o) => badge(o),
+      },
+      {
+        clave: 'total',
+        titulo: 'Total',
+        alinear: 'right',
+        ordenable: false,
+        render: (o) => (
+          <span className={`num whitespace-nowrap font-semibold ${o.estado === 'ANULADA' ? 'text-fg-muted line-through' : ''}`}>
+            {formatoDinero(o.total)}
+          </span>
+        ),
+      },
+    ];
+
     cuerpo = (
       <>
         {/* Móvil: tarjetas */}
@@ -70,39 +140,19 @@ export default function OrdenesRecientesPanel({ cols, orden, sucursal, hoyISO })
           ))}
         </ul>
         {/* sm+: tabla compacta */}
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full text-body">
-            <caption className="sr-only">Últimas {datos.ordenes.length} ventas</caption>
-            <thead>
-              <tr className="border-b border-line text-left text-label-sm text-fg-muted">
-                <th scope="col" className="py-2 pr-3 font-medium">N° de orden</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Hora</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Cliente</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Ítems</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Pago</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Estado</th>
-                <th scope="col" className="py-2 text-right font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {datos.ordenes.map((o) => (
-                <tr key={o.id} {...filaProps(o)}>
-                  <td className="num whitespace-nowrap py-2.5 pr-3 font-medium">{o.comprobante}</td>
-                  <td className="num whitespace-nowrap py-2.5 pr-3 text-fg-muted">
-                    <time dateTime={o.fecha}>{cuando(o.fechaLocal, hoyISO)}</time>
-                  </td>
-                  <td className="max-w-48 py-2.5 pr-3">
-                    <p className="truncate" title={quien(o)}>{quien(o)}</p>
-                    {varias && <p className="truncate text-label-sm text-fg-muted">{o.sucursal}</p>}
-                  </td>
-                  <td className="num py-2.5 pr-3 text-right">{formatoEntero(o.items)}</td>
-                  <td className="whitespace-nowrap py-2.5 pr-3 text-fg-muted">{METODOS[o.metodoPago] ?? '—'}</td>
-                  <td className="py-2.5 pr-3">{badge(o)}</td>
-                  <td className={`num whitespace-nowrap py-2.5 text-right font-semibold ${o.estado === 'ANULADA' ? 'text-fg-muted line-through' : ''}`}>{formatoDinero(o.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="hidden sm:block">
+          <Table
+            columnas={columnas}
+            filas={datos.ordenes}
+            idFila="id"
+            idTabla="dashboard_ordenes_recientes"
+            paginacion={false}
+            scrollVertical={false}
+            horizontal={true}
+            minAncho="min-w-full"
+            apilarEnMovil={false}
+            etiqueta={`Últimas ${datos.ordenes.length} ventas`}
+          />
         </div>
       </>
     );
