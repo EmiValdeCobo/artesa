@@ -13,7 +13,7 @@ import EstadoVacio from '../../components/feedback/EstadoVacio.jsx';
 import Skeleton from '../../components/feedback/Skeleton.jsx';
 import EncabezadoPagina from '../../components/display/EncabezadoPagina.jsx';
 import { Button, Card, Select } from '../../components/ui/index.js';
-import { formatoDinero, formatearUnidades, enteroParaInput } from '../../utils/formato.js';
+import { formatoDinero, formatoDineroDetalle, formatoCantidadDecimal, formatearUnidades, enteroParaInput } from '../../utils/formato.js';
 import { traducirError } from '../../errors/traducirError.js';
 import {
   calcularCostoReceta,
@@ -40,7 +40,11 @@ function avisoLocal(mensaje, titulo = 'Revisa la información') {
 }
 
 function limpiarCerosCantidad(valor) {
-  return enteroParaInput(valor) || '1';
+  if (valor === null || valor === undefined || valor === '') return '1';
+  const texto = String(valor).trim();
+  const num = Number(texto);
+  if (Number.isNaN(num) || num <= 0) return '1';
+  return texto.replace(/\.?0+$/, '') || '1';
 }
 
 function colorMargenClass(pct) {
@@ -979,10 +983,10 @@ export default function EditorRecetasPage() {
                                 {c.codigo_unidad}
                               </td>
                               <td className="px-3 py-3 text-right font-medium tabular-nums text-fg">
-                                {formatearUnidades(c.cantidad_requerida)}
+                                {formatoCantidadDecimal(c.cantidad_requerida)}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-fg-muted">
-                                {verCostos ? formatoDinero(c.costo_promedio) : '—'}
+                                {verCostos ? formatoDineroDetalle(c.costo_promedio) : '—'}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-fg">
                                 {verCostos ? (
@@ -995,7 +999,7 @@ export default function EditorRecetasPage() {
                                         Sin costo base
                                       </span>
                                     )}
-                                    <span>{formatoDinero(subtotal)}</span>
+                                    <span>{formatoDineroDetalle(subtotal)}</span>
                                   </div>
                                 ) : '—'}
                               </td>
@@ -1094,7 +1098,7 @@ export default function EditorRecetasPage() {
                                 <span className="inline-flex items-center gap-1.5 text-body-sm tabular-nums text-fg-muted">
                                   {verCostos ? (
                                     <>
-                                      <span>{ins.codigo_unidad ?? 'u'} · {formatoDinero(ins.costo_promedio)}</span>
+                                      <span>{ins.codigo_unidad ?? 'u'} · {formatoDineroDetalle(ins.costo_promedio)}</span>
                                       {Number(ins.costo_promedio || 0) === 0 && (
                                         <span className="rounded-full bg-warning-soft px-2 py-0.5 text-label-sm text-warning-text">
                                           Sin costo base
@@ -1167,16 +1171,16 @@ export default function EditorRecetasPage() {
                                     <input
                                       id={`cantidad-receta-${c.id_insumo}`}
                                       type="number"
-                                      min="1"
-                                      step="1"
-                                      className="input h-control-sm w-24 py-0 text-right tabular-nums"
+                                      min="0.000001"
+                                      step="any"
+                                      className="input h-control-sm w-28 py-0 text-right tabular-nums"
                                       value={c.cantidad_requerida}
                                       onChange={(e) =>
                                         handleCambiarCantidad(c.id_insumo, e.target.value)
                                       }
                                     />
                                   ) : (
-                                    <span className="tabular-nums">{formatearUnidades(c.cantidad_requerida)}</span>
+                                    <span className="tabular-nums">{formatoCantidadDecimal(c.cantidad_requerida)}</span>
                                   )}
                                 </td>
                                 <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-fg">
@@ -1190,7 +1194,7 @@ export default function EditorRecetasPage() {
                                           Sin costo base
                                         </span>
                                       )}
-                                      <span>{formatoDinero(subtotal)}</span>
+                                      <span>{formatoDineroDetalle(subtotal)}</span>
                                     </div>
                                   ) : '—'}
                                 </td>

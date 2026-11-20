@@ -38,7 +38,7 @@ export default function InsumoDrawer({ abierto, insumo, unidades = [], valoresIn
           activo: insumo.activo ?? true,
         });
       } else {
-        setForm({ nombre: valoresIniciales.nombre ?? '', tipo_insumo: valoresIniciales.tipo_insumo ?? 'INGREDIENTE', id_unidad_base: String(valoresIniciales.id_unidad_base ?? ''), costo_promedio: valoresIniciales.costo_promedio ? Number(valoresIniciales.costo_promedio).toFixed(2) : '0.00', activo: valoresIniciales.activo ?? true });
+        setForm({ nombre: valoresIniciales.nombre ?? '', tipo_insumo: valoresIniciales.tipo_insumo ?? 'INGREDIENTE', id_unidad_base: String(valoresIniciales.id_unidad_base ?? ''), costo_promedio: valoresIniciales.costo_promedio ? String(valoresIniciales.costo_promedio).replace(/\.?0+$/, '') || '0' : '0.00', activo: valoresIniciales.activo ?? true });
       }
     }
   }, [abierto, insumo, esEdicion, valoresIniciales]);

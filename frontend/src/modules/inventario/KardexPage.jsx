@@ -11,7 +11,7 @@ import { BotonIcono, Button, Card, Select, Table } from '../../components/ui/ind
 import { ICONOS } from '../../config/iconos.js';
 import EncabezadoPagina from '../../components/display/EncabezadoPagina.jsx';
 import { ZONA_NEGOCIO } from '../../config/negocio.js';
-import { formatoDinero, formatearUnidades } from '../../utils/formato.js';
+import { formatoDinero, formatoDineroDetalle, formatearUnidades } from '../../utils/formato.js';
 import { traducirError } from '../../errors/traducirError.js';
 import { ordenarFilas } from '../../utils/tabla.js';
 import { escaparCeldaCsv } from '../../utils/csv.js';
@@ -272,7 +272,7 @@ export default function KardexPage() {
       alinear: 'right',
       clase: 'hidden lg:table-cell',
       valorOrden: (f) => f.costo_unitario,
-      render: (f) => (f.costo_unitario == null ? '—' : formatoDinero(f.costo_unitario)),
+      render: (f) => (f.costo_unitario == null ? '—' : formatoDineroDetalle(f.costo_unitario)),
     }] : []),
     {
       clave: 'motivo',

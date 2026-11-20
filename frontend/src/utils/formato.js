@@ -9,6 +9,16 @@ const moneda = new Intl.NumberFormat('es-SV', {
   maximumFractionDigits: 2,
 });
 const moneda0 = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const monedaDetalle = new Intl.NumberFormat('es-SV', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 6,
+});
+const cantidadDecimal = new Intl.NumberFormat('es-SV', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 6,
+});
 const entero = new Intl.NumberFormat('es-SV');
 const decimal = new Intl.NumberFormat('es-SV', { maximumFractionDigits: 2 });
 const partesMoneda = moneda.formatToParts(0);
@@ -23,6 +33,17 @@ export const formatoDinero = (valor) => {
 export const formatoDineroCorto = (valor) => moneda0.format(valor ?? 0);
 export const formatoEntero = (valor) => entero.format(valor ?? 0);
 export const formatoDecimal = (valor) => decimal.format(valor ?? 0);
+export const formatoDineroDetalle = (valor) => {
+  if (valor === null || valor === undefined || valor === '') return moneda.format(0);
+  const num = typeof valor === 'number' ? valor : Number(valor);
+  return monedaDetalle.format(Number.isNaN(num) ? 0 : num);
+};
+export const formatoCantidadDecimal = (valor) => {
+  if (valor === null || valor === undefined || valor === '') return '0';
+  const num = typeof valor === 'number' ? valor : Number(String(valor).trim());
+  if (Number.isNaN(num)) return '0';
+  return cantidadDecimal.format(num);
+};
 export const formatoCentavos = (centavos) => {
   const valor = typeof centavos === 'bigint' ? centavos : BigInt(centavos ?? 0);
   const negativo = valor < 0n;
