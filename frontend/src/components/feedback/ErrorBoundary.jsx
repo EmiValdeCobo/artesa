@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
             <a href="/" className="btn-ghost">Ir al inicio</a>
             {soporte && <a href={soporte} className="btn-ghost">Contactar a soporte</a>}
           </>}>
-            <p className="text-body text-fg">Recarga la página para intentarlo de nuevo. Si el problema continúa, {soporte ? 'contacta a soporte' : 'avisa a un administrador'}.</p>
+            <p className="text-body text-fg">Recarga la página para intentarlo de nuevo. Si el problema continúa, {soporte ? 'contacta a soporte' : 'avisa a una persona administradora'}.</p>
           </ErrorSistema>
         </div>
       </main>

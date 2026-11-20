@@ -30,7 +30,7 @@ export default function TopProductosPanel({ cols, orden, sucursal }) {
   let cuerpo;
   if (cargando) cuerpo = <Cargando lineas={5} texto="Cargando ranking" />;
   else if (!datos) cuerpo = <AvisoError error={error} onReintentar={recargar} />;
-  else if (datos.estado === 'sin_sucursal') cuerpo = <Vacio Icono={Store} titulo="Sin sucursal asignada" texto="Pide a un administrador que te asigne una." />;
+  else if (datos.estado === 'sin_sucursal') cuerpo = <Vacio Icono={Store} titulo="Sin sucursal asignada" texto="Pide a una persona administradora que te asigne una." />;
   else if (datos.estado === 'sin_datos') cuerpo = <Vacio Icono={Coffee} titulo={dias === 1 ? 'Aún no hay ventas hoy' : `Sin ventas en los últimos ${dias} días`} texto="El ranking aparecerá cuando se registren ventas." />;
   else {
     const maximo = datos.productos[0].unidades;

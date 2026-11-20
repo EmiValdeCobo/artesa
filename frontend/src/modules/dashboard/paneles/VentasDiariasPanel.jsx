@@ -70,7 +70,7 @@ export default function VentasDiariasPanel({ cols, orden, sucursal, onResumen })
   let contenido;
   if (cargando) contenido = <Esqueleto />;
   else if (!datos) contenido = <AvisoError error={error} onReintentar={recargar} />;
-  else if (sinSucursal) contenido = <Vacio Icono={Store} titulo="No hay sucursal asignada" texto="Pide a un administrador que te asigne una sucursal para consultar las ventas." />;
+  else if (sinSucursal) contenido = <Vacio Icono={Store} titulo="No hay sucursal asignada" texto="Pide a una persona administradora que te asigne una sucursal para consultar las ventas." />;
   else if (datos.estado === 'sin_datos') contenido = <Vacio titulo="Aún no hay ventas hoy" texto="Cuando se registren ventas, el resumen del día aparecerá aquí." />;
   else {
     const { today, comparison, period } = datos;

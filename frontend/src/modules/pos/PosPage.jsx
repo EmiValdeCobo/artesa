@@ -176,7 +176,8 @@ export default function PosPage() {
           {!puedeVerMenu ? (
             <div className="card">
               <EstadoVacio icono={ShieldAlert} titulo="Tu rol no puede consultar el menú">
-                Para ver productos y existencias se necesita el permiso INV_VER_STOCK. Pídelo a un administrador.
+                {/* INV_VER_STOCK */}
+                No tienes acceso a las existencias de esta sucursal, así que no se puede mostrar el menú. Pídelo a una persona administradora.
               </EstadoVacio>
             </div>
           ) : (
@@ -244,8 +245,8 @@ export default function PosPage() {
             onCobrar={cobrar}
             onVaciar={vaciarPedido}
             etiquetaCobro={etiquetaCobro(items, total)}
-          />
             catalogo={productos}
+          />
         </div>
       </div>
 

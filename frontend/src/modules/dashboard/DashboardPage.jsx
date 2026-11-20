@@ -118,7 +118,7 @@ export default function DashboardPage() {
           ))
         ) : (
           <div className="col-span-12 flex min-h-56 items-center justify-center rounded-lg border border-dashed border-line px-6 text-center text-body text-fg-muted">
-            Tu rol no tiene bloques asignados en el inicio. Si los necesitas, pídelos a un administrador.
+            Tu rol no tiene bloques asignados en el inicio. Si los necesitas, pídelos a una persona administradora.
           </div>
         )}
       </div>

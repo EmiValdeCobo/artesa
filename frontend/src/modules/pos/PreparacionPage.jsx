@@ -481,7 +481,8 @@ export default function PreparacionPage() {
           icono={AlertCircle}
           titulo="Acceso restringido"
         >
-          Necesitas el permiso POS_VER_COLA_PREPARACION para ver esta pantalla.
+          {/* POS_VER_COLA_PREPARACION */}
+          No tienes acceso a la cola de preparación. Pídelo a una persona administradora.
         </EstadoVacio>
       </div>
     );
@@ -616,8 +617,8 @@ export default function PreparacionPage() {
               enProgreso={enProgreso}
               onAvanzar={avanzar}
               onCancelar={setOrdenACancelar}
-              onPointerDown={iniciarArrastre}
               onVerReceta={puedeVerReceta ? setRecetaAbierta : undefined}
+              onPointerDown={iniciarArrastre}
               idArrastrado={arrastre.orden?.id_orden}
               regresandoId={arrastre.regresandoId}
               esColumnaDestino={arrastre.columnaSobre === estado}
@@ -627,7 +628,6 @@ export default function PreparacionPage() {
         </div>
       )}
 
-      {ordenACancelar && (
       {recetaAbierta && (
         <ModalPrevisualizacionReceta
           producto={{ id_producto: recetaAbierta.id_producto, nombre: recetaAbierta.producto, precio_venta: '0.00' }}
@@ -640,6 +640,7 @@ export default function PreparacionPage() {
         />
       )}
 
+      {ordenACancelar && (
         <CancelarPedidoDialogo
           orden={ordenACancelar}
           onCerrar={() => setOrdenACancelar(null)}

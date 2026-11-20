@@ -472,7 +472,8 @@ export default function InventarioPage() {
         <section role="tabpanel" id="panel-mermas" aria-labelledby="tab-mermas" className="space-y-4">
           {!tiene('INV_REGISTRAR_MERMA') ? (
             <Card><EstadoVacio icono={PackageMinus} titulo="No tienes permiso para registrar mermas">
-              Puedes consultar stock y alertas. Solicita el permiso INV_REGISTRAR_MERMA a una persona administradora.
+              {/* INV_REGISTRAR_MERMA */}
+              Puedes consultar stock y alertas. Si necesitas registrar mermas, pídelo a una persona administradora.
             </EstadoVacio></Card>
           ) : (
             <Card icono={PackageMinus} titulo="Registrar merma" descripcion="El backend validará el stock disponible y registrará el movimiento.">

@@ -86,7 +86,7 @@ export default function AlertasPanel({ cols, titulo, orden, sucursal, onResumen 
   let cuerpo;
   if (cargando) cuerpo = <Cargando lineas={4} texto="Cargando alertas" />;
   else if (!datos) cuerpo = <AvisoError error={error} onReintentar={recargar} />;
-  else if (datos.estado === 'sin_sucursal') cuerpo = <Vacio Icono={Store} titulo="Tu usuario no tiene una sucursal asignada" texto="Sin sucursal no hay alertas que calcular. Pide a un administrador que te asigne una." />;
+  else if (datos.estado === 'sin_sucursal') cuerpo = <Vacio Icono={Store} titulo="Tu usuario no tiene una sucursal asignada" texto="Sin sucursal no hay alertas que calcular. Pide a una persona administradora que te asigne una." />;
   else {
     const grupos = GRUPOS
       .map((g) => ({ ...g, alertas: datos.alertas.filter((a) => grupoDe(a) === g.clave) }))
