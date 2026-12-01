@@ -1,0 +1,4 @@
+# Netlify: proxy de la API (misma URL que la de Render) y rutas de la SPA.
+# Si Render te asignó otra URL, cámbiala aquí y en vercel.json.
+/api/*  https://artesa-api.onrender.com/api/:splat  200
+/*      /index.html                                  200
