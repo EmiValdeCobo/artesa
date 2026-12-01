@@ -159,19 +159,19 @@ test('menu: Compras conserva el orden, las etiquetas y evita duplicar el nombre 
   assert.deepEqual(compras.hijos.map(({ texto, ruta, permiso, end }) => ({ texto, ruta, permiso, end })), [
     { texto: 'Resumen', ruta: '/compras', permiso: 'COM_VER_CXP', end: true },
     { texto: 'Nueva factura', ruta: '/compras/registrar', permiso: 'COM_REGISTRAR_COMPRA', end: undefined },
-    { texto: 'Gastos', ruta: '/compras/gastos', permiso: 'COM_REGISTRAR_COMPRA', end: undefined },
-    { texto: 'Cuentas por pagar', ruta: '/compras/cuentas-por-pagar', permiso: 'COM_VER_CXP', end: undefined },
+    { texto: 'Gastos operativos', ruta: '/compras/gastos', permiso: 'COM_REGISTRAR_COMPRA', end: undefined },
+    { texto: 'Pagados', ruta: '/compras/cuentas-por-pagar', permiso: 'COM_VER_CXP', end: undefined },
     { texto: 'Proveedores', ruta: '/compras/proveedores', permiso: 'COM_GESTIONAR_PROVEEDORES', end: undefined },
   ]);
   assert.ok(grupos.every((grupo) => grupo.hijos.every((hijo) => hijo.texto !== grupo.texto)));
 });
 
-test('menu: COM_REGISTRAR_COMPRA solo muestra Nueva factura y Gastos dentro de Compras', () => {
+test('menu: COM_REGISTRAR_COMPRA solo muestra Nueva factura y Gastos operativos dentro de Compras', () => {
   const gestion = filtrarMenu(menu, (permiso) => permiso === 'COM_REGISTRAR_COMPRA')
     .find((entrada) => entrada.seccion === 'Gestión');
   const compras = gestion.items.find((entrada) => entrada.id === 'compras');
 
-  assert.deepEqual(compras.hijos.map((hijo) => hijo.texto), ['Nueva factura', 'Gastos']);
+  assert.deepEqual(compras.hijos.map((hijo) => hijo.texto), ['Nueva factura', 'Gastos operativos']);
 });
 
 test('menu: COM_GESTIONAR_PROVEEDORES solo muestra Proveedores dentro de Compras', () => {
