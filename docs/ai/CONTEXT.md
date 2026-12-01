@@ -1,5 +1,5 @@
 # CONTEXT — estado vivo del proyecto (máx. 60 líneas; actualizar al cerrar tareas)
-Actualizado: 2026-11-19
+Actualizado: 2026-11-30
 
 ## Meta y fechas
 Defensas desde el 2026-11-18. Entregables: sistema funcional en GitHub, IEEE (listo en docs/Documentacion_IEEE con compilador y visor), manual de usuario, doc técnica, flujo de trabajo.
@@ -18,7 +18,7 @@ Defensas desde el 2026-11-18. Entregables: sistema funcional en GitHub, IEEE (li
 - Fechas: columnas TIMESTAMP guardan UTC; `config/db.js` fija el parser pg (OID 1114) en UTC para que el backend en host (TZ local) no desplace 6 h. Dinero en formularios: `components/forms/InputMoneda.jsx`.
 - Producción y Docker: `morgan` estructurado (`combined` en prod, silenciado en test), cookies seguras por defecto y puertos aislados en Docker Compose (`db` en `127.0.0.1` y `api` en `expose` interno sin bypass de Nginx).
 - Bitácora analítica: captura IP/User-Agent en `AsyncLocalStorage` y los propaga a variables PostgreSQL mediante `withTransaction`.
-- QA / Pruebas: suite automatizada en Node.js nativo (`node:test` + `supertest`, 466 pruebas activas) y lint sin errores (2 warnings previos en Caja/Compras); cubre contratos de API, FSM, anti-float, UI/UX, lógica frontend, seguridad y accesibilidad.
+- QA / Pruebas: suite automatizada en Node.js nativo (`node:test` + `supertest`, 504 pruebas activas) y lint sin errores (2 warnings previos en Caja/Compras); cubre contratos de API, FSM, anti-float, UI/UX, lógica frontend, seguridad y accesibilidad.
 - UI / Frontend: diseño unificado con selector de sucursal por pantalla (no hay contexto global; por defecto la primera sucursal asignada), paneles reactivos y paleta de marca; Dashboard, Catálogo y Reportes responsivos. Reportes abre en pestaña de tendencia de ancho completo; variación porcentual diaria está en tooltip y SVG responde al contenedor. Dashboard conserva héroe con curva horaria comparada, selector 7/14/30, agregado PostgreSQL por zona y caché 30 s privada; lista de productos pasa a tarjetas bajo 768 px; ver `docs/diseno-widget-ventas-diarias.md`.
 - UX inventario y recetas: Catálogo con badge de ingredientes alineado en sub-línea, costo en 1 línea ($0.00), modal rápido de preview de receta con estética editorial clara (Alabastro/Espresso/Terracota), redirección automática al crear producto elaborado; Editor de Recetas con flujo dual (Ficha Técnica de solo lectura con % de proporción vs Constructor interactivo), skeletons cálidos (sin spinners circulares), disponibilidad operativa con selector de sucursal/cuello de botella/alerta de stock 0 y ajuste rápido de precio con precio sugerido 40% (IVA 13% incluido).
 - UI compartida: encabezados siguen `Grupo del menú · sección` (Operación, Gestión, Administración); KPIs usan `Metrica` con grid responsive común. Iconos por acción en `config/iconos.js` + `BotonIcono`; `Select`/`CustomSelect` en portal; máscaras en `utils/mascaras.js` (incluye NRC y referencia de pago); paleta de series de gráficas definida globalmente en `index.css` para tema claro/oscuro. Rediseño 2026-11-17 (paso 1 aprobado por etapas): tokens nuevos (`text-h1`, `text-kpi`, `rounded-md` 8 px, `size-control-*`, `*-text` semánticos, `line-strong`, `ring-sidebar`) y revisión visual en `/_sistema` (solo dev); Terracota es la única acción principal; carga con `Skeleton`/`PuntosCarga`, nunca spinners.
@@ -31,6 +31,7 @@ Defensas desde el 2026-11-18. Entregables: sistema funcional en GitHub, IEEE (li
 
 - POS notas/extras (2026-11-19, mig. 023): observación por línea (nota, no toca inventario) visible en cola, ticket e historial; extras = productos `es_extra` con receta propia ligados por `producto_extras` y `id_detalle_padre`, cobrados y descontados por fn_registrar_venta. Barista ve recetas en solo lectura (catálogo y cola) con INV_VER_STOCK.
 - Pagos simulados (2026-11-19): TARJETA y TRANSFERENCIA usan pasarela simulada (`frontend/src/modules/pos/pagosSimulados/`, `backend/src/modules/pos/pagos/pasarelaSimulada.js`); aprobación decidida en el frontend, al backend solo llegan marca, últimos 4 y autorización (esquema estricto). Transferencia: referencia 6-20 A-Z0-9 y excedente en monto_recibido (no es vuelto). Mig. 024.
+- Demo pública (2026-11-30, rama feature/deploy-demo): Vercel/Netlify (rewrite /api → Render, cookie first-party) + Render free (render.yaml, migra en el build) + Neon (`pnpm db:init` replica database/init en base vacía y registra migraciones). Backend: CORS_ORIGIN lista, DB_SSL/sslmode, DEMO_MODE salta la guardia D1, TRUST_PROXY=2. Frontend: aviso "Despertando el servidor…" (/api/health con reintentos) y credenciales demo con VITE_DEMO_MODE.
 
 ## Estado por módulo
 | Módulo | BD | Backend | Frontend |
@@ -50,4 +51,4 @@ Compras: proveedores tipo COMPRA (Nueva factura) o SERVICIO (Gastos), validado e
 - Verificar periódicamente tramos/versiones legales de renta, ISSS, AFP e INSAFORP con Hacienda/ISSS/SSF.
 - Planillas: quincenal habilitada (mig. 019, tramos quincenales DE 10); sincronizados init 08-12; el DE 10 requiere deducción adicional del tramo II y recálculos en junio/diciembre aún no modelados.
 - Asignar responsables por módulo (ver README).
-- Cambiar contraseñas semilla (`Cambiar123*`) antes de desplegar.
+- Cambiar contraseñas semilla (`Cambiar123*`) antes de desplegar (la demo pública las expone a propósito con DEMO_MODE=true).

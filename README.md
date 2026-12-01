@@ -13,6 +13,8 @@
 
 *Proyecto de cátedra — Programación Web (ciclo 02-2026)*
 
+**Demo en vivo:** _(pendiente)_ · [Cómo desplegarla gratis](#desplegar-la-demo-gratis)
+
 </div>
 
 ---
@@ -32,6 +34,12 @@
   - [Resumen de URLs y puertos](#resumen-de-urls-y-puertos)
 - [Base de datos: esquema y migraciones](#base-de-datos-esquema-y-migraciones)
   - [Datos de demostración (`seed:reset`)](#datos-de-demostración-seedreset)
+- [Desplegar la demo gratis](#desplegar-la-demo-gratis)
+  - [1. Base de datos en Neon](#1-base-de-datos-en-neon)
+  - [2. API en Render](#2-api-en-render)
+  - [3. Frontend en Vercel o Netlify](#3-frontend-en-vercel-o-netlify)
+  - [4. Conectar las piezas y probar](#4-conectar-las-piezas-y-probar)
+  - [Variables de entorno de la demo](#variables-de-entorno-de-la-demo)
 - [Pruebas y control de calidad (QA)](#pruebas-y-control-de-calidad-qa)
 - [Flujo de uso y casos de ejemplo](#flujo-de-uso-y-casos-de-ejemplo)
 - [Flujos de negocio y lógica operativa](#flujos-de-negocio-y-lógica-operativa)
@@ -73,7 +81,6 @@ Los negocios de alimentos artesanales (cafeterías, panaderías) suelen llevar s
 | **RR. HH. y planilla** | Gestión de empleados y cálculo de planilla. |
 | **Dashboard y reportes** | Indicadores y reportes del negocio para la toma de decisiones. |
 | **Empresa y sucursales** | Configuración de establecimientos físicos y parámetros operativos/fiscales globales. |
-| **Área cliente** | Acceso separado para clientes en `/cliente/login`. |
 
 ---
 
@@ -100,6 +107,8 @@ artesa/
 │   ├── Dockerfile            # Imagen del servicio `api`
 │   └── .env.example          # Variables de entorno del backend
 ├── frontend/                 # Interfaz web (React + Vite + Tailwind)
+│   ├── vercel.json           # Demo: reenvío de /api a Render y rutas de la SPA (Vercel)
+│   ├── public/_redirects     # Lo mismo para Netlify
 │   └── .env.example          # Variables de entorno del frontend
 ├── database/
 │   ├── init/                 # Scripts que Docker ejecuta en el primer arranque
@@ -113,12 +122,13 @@ artesa/
 │       └── 02_demo.sql       # Datos de ejemplo para demostración
 ├── test/                     # Batería de pruebas automatizadas (node --test)
 ├── scripts/
-│   └── db.js                 # Runner de migraciones y seeders (registra SHA-256)
+│   └── db.js                 # Runner: db:init (base vacía), migraciones y seeders (registra SHA-256)
 ├── backend/seeders/          # Datos demo: `pnpm seed:reset` (Sequelize, reemplaza los datos)
 ├── docs/
 │   ├── ai/                   # Contexto para agentes de IA y CHANGELOG_AGENTE.md
 │   └── USO_IA.md             # Declaración del uso de IA en el proyecto
 ├── docker-compose.yml        # Orquestación de los servicios db, api y web
+├── render.yaml               # Blueprint de Render para la API de la demo
 ├── AGENTS.md                 # Instrucciones comunes para agentes de IA
 ├── .env.example              # Variables de entorno raíz (usadas por Docker Compose)
 └── README.md                 # Este documento
@@ -128,7 +138,7 @@ artesa/
 |----------|-----------------|
 | `test/` | Pruebas de contrato de API, validaciones Zod, FSM, seguridad y lógica pura. |
 | `backend/` | Lógica de negocio, autenticación y acceso a datos mediante una API REST. |
-| `frontend/` | Pantallas de administración, POS y área cliente. |
+| `frontend/` | Pantallas de administración, POS, caja, inventario, compras, RR. HH. y reportes. |
 | `database/init/` | Crea el esquema completo en el primer arranque del contenedor. |
 | `database/migrations/` | Aplica cambios incrementales sobre bases con datos existentes. |
 | `scripts/db.js` | Ejecuta migraciones y seeders pendientes y detecta cambios no autorizados en archivos ya aplicados. |
@@ -332,7 +342,7 @@ pnpm db:seed      # aplica los seeders pendientes de database/seeders/
 ### Datos de demostración (`seed:reset`)
 
 > [!WARNING]
-> **Este comando REEMPLAZA todos los datos operativos de la base** (ventas, inventario, compras, usuarios, bitácora, etc.). Úsalo solo en desarrollo. No borres ni recrees la base a mano: basta con correr el comando.
+> **Este comando REEMPLAZA todos los datos operativos de la base** (ventas, inventario, compras, usuarios, bitácora, etc.). Úsalo solo en desarrollo o contra la base de la [demo pública](#desplegar-la-demo-gratis). No borres ni recrees la base a mano: basta con correr el comando.
 
 ```powershell
 docker compose up -d db
@@ -364,6 +374,128 @@ pnpm seed:reset     # también funciona: npm run seed:reset
 | RRHH | 11 puestos y 33 empleados con DUI válido, enlazados a sus usuarios. Las planillas quedan vacías para calcularlas desde la app. |
 
 Las credenciales están en [Credenciales de prueba](#credenciales-de-prueba).
+
+---
+
+## Desplegar la demo gratis
+
+La demo pública usa tres servicios con plan gratuito. El frontend reenvía `/api/*` a la API, así que el navegador solo habla con un dominio y la cookie de sesión `httpOnly` es *first-party* (funciona aunque el navegador bloquee cookies de terceros, como Safari).
+
+| Pieza | Servicio | Qué corre | Archivo del repo |
+|-------|----------|-----------|------------------|
+| Frontend | Vercel (o Netlify) | `frontend/` compilado con Vite. Reescribe `/api/*` a Render y el resto a `index.html`. | `frontend/vercel.json` · `frontend/public/_redirects` |
+| API | Render (web service *Free*) | `backend/` con Express. Aplica las migraciones pendientes en cada build. | `render.yaml` |
+| Base de datos | Neon (*Free*) | PostgreSQL 16 con el esquema de `database/init/` y los datos de `seed:reset`. | — |
+
+> [!NOTE]
+> **Arranque en frío.** Render apaga la API gratuita tras ~15 minutos sin tráfico; la siguiente visita tarda entre 30 s y 1 min mientras arranca (Neon también suspende la base, pero despierta en menos de un segundo). Mientras tanto, el frontend muestra **"Despertando el servidor…"** y reintenta solo; cuando la API responde, avisa **"Servidor listo"**. No hace falta recargar la página.
+
+> [!WARNING]
+> La demo es **pública**: cualquiera puede entrar como `admin` y modificar datos. No cargues datos reales. Render y Vercel despliegan la rama que elijas (recomendado: `main`) en cada push, y cada build de Render aplica las migraciones pendientes en Neon: **coordina con el equipo** qué se integra a esa rama.
+
+### 1. Base de datos en Neon
+
+1. Crea un proyecto en [Neon](https://neon.tech) con **PostgreSQL 16** y región **AWS US East 2 (Ohio)**, la misma de `render.yaml`.
+2. En **Connect**, copia la cadena del rol dueño (`neondb_owner`) con **Connection pooling desactivado**. Esa es tu `DATABASE_ADMIN_URL` y debe terminar en `?sslmode=require`.
+3. Genera una contraseña larga para el rol `web_user`, que usará la API (Neon rechaza contraseñas débiles en roles creados por SQL):
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+   ```
+
+4. Desde la raíz del repositorio, con `pnpm install` hecho, crea el esquema y carga los datos demo **una sola vez**:
+
+   ```powershell
+   $env:DATABASE_ADMIN_URL = "postgresql://neondb_owner:<clave>@ep-<id>.us-east-2.aws.neon.tech/neondb?sslmode=require"
+   $env:WEB_DB_PASSWORD = "<contraseña del paso 3>"
+   $env:DB_SSL = "true"
+   pnpm db:init      # ejecuta database/init/*.sql como el primer arranque de Docker y crea web_user
+   pnpm seed:reset   # carga los datos demo; por la red tarda unos minutos
+   Remove-Item Env:DATABASE_ADMIN_URL, Env:WEB_DB_PASSWORD, Env:DB_SSL
+   ```
+
+   - `pnpm db:init` registra además todas las migraciones de `database/migrations/` como aplicadas (paridad 1:1 con `database/init/`). Se niega a correr si la base ya tiene el esquema; a partir de ahí se usa `pnpm db:migrate`.
+   - `pnpm seed:reset` reemplaza todos los datos operativos. Vuelve a correr solo esa línea (con las mismas variables) cuando quieras refrescar la demo: las fechas se generan relativas al día en que se corre. Si tu terminal tiene `NODE_ENV=production`, el seeder se niega a correr.
+   - En Bash: `DATABASE_ADMIN_URL="…" WEB_DB_PASSWORD="…" DB_SSL=true pnpm db:init`.
+
+5. Arma la cadena de la API cambiando usuario y contraseña por los de `web_user`. Esa es tu `DATABASE_URL`:
+
+   ```text
+   postgresql://web_user:<contraseña del paso 3>@ep-<id>.us-east-2.aws.neon.tech/neondb?sslmode=require
+   ```
+
+### 2. API en Render
+
+1. En [Render](https://render.com), elige **New → Blueprint**, conecta este repositorio y la rama `main`. Render lee `render.yaml` y propone el servicio `artesa-api` (plan *Free*, región Ohio).
+2. Completa las variables que el blueprint deja vacías:
+
+   | Variable | Valor |
+   |----------|-------|
+   | `DATABASE_URL` | La cadena de `web_user` del paso 1.5. |
+   | `DATABASE_ADMIN_URL` | La cadena de `neondb_owner`. Solo la usa `pnpm db:migrate` durante el build. |
+   | `CORS_ORIGIN` | La URL del frontend, p. ej. `https://artesa.vercel.app`. Si aún no la tienes, pon un valor provisional y corrígelo en el paso 4. |
+
+3. Crea el servicio. El build ejecuta `corepack enable && pnpm install --frozen-lockfile && pnpm db:migrate` (con la base recién inicializada no hay migraciones pendientes) y el arranque, `cd backend && node src/server.js`. Render vigila `/api/health`.
+4. Comprueba la API (el primer acceso puede tardar por el arranque en frío):
+
+   ```powershell
+   curl.exe https://artesa-api.onrender.com/api/health
+   # {"estado":"ok","baseDeDatos":"conectada"}
+   ```
+
+5. Si Render te asignó otra URL (el nombre `artesa-api` ya estaba tomado), cámbiala en `frontend/vercel.json` y `frontend/public/_redirects`, y haz commit.
+
+> El blueprint fija `DEMO_MODE=true`. Sin esa variable, el backend se niega a arrancar en producción porque los usuarios demo usan una contraseña pública (guardia de `AUDITORIA.md`, hallazgo D1). Úsala solo en la demo.
+
+### 3. Frontend en Vercel o Netlify
+
+**Vercel (recomendado)**
+
+1. **Add New → Project** e importa el repositorio.
+2. **Root Directory:** `frontend`. Vercel detecta Vite y usa su build y la carpeta `dist` por defecto.
+3. **Environment Variables:** `VITE_DEMO_MODE=true`. Deja `VITE_API_URL` sin definir: vale `/api` y `vercel.json` lo reenvía a Render.
+4. Despliega. `frontend/vercel.json` reenvía `/api/*` a Render y cualquier otra ruta a `index.html`, así que recargar `/admin/login` o `/pos` no da 404.
+
+**Netlify (alternativa)**
+
+- **Base directory:** `frontend` · **Build command:** `pnpm build` · **Publish directory:** `frontend/dist` · variable `VITE_DEMO_MODE=true`.
+- `frontend/public/_redirects` se copia a `dist/` y hace los mismos reenvíos que `vercel.json`.
+
+> Las variables `VITE_*` se incrustan al compilar: si las cambias, vuelve a desplegar el frontend.
+
+### 4. Conectar las piezas y probar
+
+1. En Render, pon en `CORS_ORIGIN` la URL final del frontend (puedes poner varias separadas por coma, sin `/` final) y guarda: Render vuelve a desplegar.
+2. Abre `https://<tu-frontend>/admin/login`. Con `VITE_DEMO_MODE=true`, la tarjeta **Demo pública** rellena las [credenciales de prueba](#credenciales-de-prueba) con un clic.
+3. Cambia `_(pendiente)_` por el enlace real en la línea **Demo en vivo** al inicio de este README.
+4. Opcional: en **Seguridad → Bitácora**, tu inicio de sesión debe mostrar tu IP pública. Si todos los accesos muestran la misma IP de Vercel o AWS, ajusta `TRUST_PROXY` en Render: el límite de intentos de login se calcula por IP.
+
+<details>
+<summary><strong>Alternativa sin reenvío: el frontend llama directo a Render</strong></summary>
+
+Define `VITE_API_URL=https://artesa-api.onrender.com/api` en el frontend y, en Render, `COOKIE_SAMESITE=none` y `TRUST_PROXY=1`. La cookie de sesión pasa a ser de terceros: Safari y los navegadores con cookies de terceros bloqueadas no podrán iniciar sesión. Por eso se recomienda el reenvío.
+
+</details>
+
+### Variables de entorno de la demo
+
+| Variable | Dónde | Valor en la demo | Para qué |
+|----------|-------|------------------|----------|
+| `NODE_ENV` | Render | `production` | Cookies `secure`, logs `combined`, guardias de producción. |
+| `DATABASE_URL` | Render | Cadena de `web_user` en Neon | Conexión de la API con el rol restringido. |
+| `DATABASE_ADMIN_URL` | Render y tu terminal | Cadena de `neondb_owner` | `db:init`, `db:migrate` y `seed:reset` (DDL y `TRUNCATE`). |
+| `DB_SSL` | Render y tu terminal | `true` | TLS hacia Neon. También se activa si la URL trae `sslmode=require`. |
+| `JWT_SECRET` | Render | Generado por Render | Firma de la sesión (mínimo 32 bytes en producción). |
+| `CORS_ORIGIN` | Render | URL del frontend | Orígenes permitidos, separados por coma. |
+| `COOKIE_SECURE` / `COOKIE_SAMESITE` | Render | `true` / `lax` | Cookie de sesión solo por HTTPS y *first-party*. |
+| `TRUST_PROXY` | Render | `2` | Saltos de proxy (Vercel/Netlify + Render) para que `req.ip` y el límite de login usen la IP real. |
+| `DEMO_MODE` | Render | `true` | Permite arrancar con los usuarios demo. |
+| `PORT` | Render | Lo asigna Render | Puerto de Express (por defecto `3000`). |
+| `WEB_DB_PASSWORD` | Solo tu terminal | Contraseña de `web_user` | La usa `db:init` para crear el rol. |
+| `VITE_DEMO_MODE` | Vercel/Netlify | `true` | Muestra las credenciales de prueba en el login. |
+| `VITE_API_URL` | Vercel/Netlify | Sin definir (`/api`) | Base de la API; absoluta solo en la alternativa sin reenvío. |
+
+**Mantenimiento:** una migración nueva en `database/migrations/` (con su espejo en `database/init/`) se aplica sola en el siguiente deploy de Render. Para refrescar los datos, repite `pnpm seed:reset` del paso 1.4.
 
 ---
 
@@ -431,11 +563,6 @@ Si la API y su conexión funcionan, recibirás una respuesta exitosa. Si falla, 
 | 4 | `gerente1` | Cerrar el turno y revisar el dashboard y los reportes. |
 
 > Los pasos del Caso 3 describen el recorrido previsto de los módulos; los nombres exactos de pantallas y botones pueden variar según el avance de cada módulo.
-
-### Caso 4: probar el área de clientes
-
-1. Abre `/cliente/login`.
-2. Inicia sesión con `cliente.demo` / `Cliente123*`.
 
 ---
 
@@ -638,9 +765,7 @@ Todos los usuarios administrativos usan la contraseña **`Cambiar123*`** y entra
 
 Casos especiales para probar: `cajero10` está **desactivado** y `cajero5` está **eliminado**; ninguno puede iniciar sesión.
 
-| Área | Usuario | Contraseña | Ruta de acceso |
-|------|---------|-----------|----------------|
-| Cliente | `cliente.demo` | `Cliente123*` | `/cliente/login` |
+En la demo pública (`VITE_DEMO_MODE=true`) el login muestra estos usuarios en una tarjeta: un clic rellena usuario y contraseña.
 
 ---
 
@@ -773,7 +898,14 @@ El runner compara el hash SHA-256 de cada migración ya aplicada. Si editaste un
 <details>
 <summary><strong>¿Puedo usar las credenciales demo en producción?</strong></summary>
 
-No. Son datos de demostración con contraseñas conocidas. Para un despliegue real, reemplaza todos los valores `CAMBIAR_*` de `.env` y elimina o cambia los usuarios demo.
+No. Son datos de demostración con contraseñas conocidas. Para un despliegue real, reemplaza todos los valores `CAMBIAR_*` de `.env` y elimina o cambia los usuarios demo. La única excepción es la [demo pública](#desplegar-la-demo-gratis), que arranca con `DEMO_MODE=true` justamente para exponer esos usuarios y no debe contener datos reales.
+
+</details>
+
+<details>
+<summary><strong>La demo muestra "Despertando el servidor…" o el primer login tarda</strong></summary>
+
+Es el arranque en frío del plan gratuito de Render: la API se apaga tras ~15 minutos sin uso y tarda entre 30 s y 1 min en volver. El aviso reintenta solo durante unos 2 minutos; si aparece "El servidor no responde", pulsa **Reintentar ahora** o revisa los registros del servicio en Render. Ver [Desplegar la demo gratis](#desplegar-la-demo-gratis).
 
 </details>
 
