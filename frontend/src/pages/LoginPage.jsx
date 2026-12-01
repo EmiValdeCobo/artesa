@@ -6,6 +6,8 @@ import { traducirError } from '../errors/traducirError.js';
 import PasswordInput from '../components/forms/PasswordInput.jsx';
 import Logo from '../components/branding/Logo.jsx';
 import { HiloSpinner } from '../components/branding/Espiral.jsx';
+import CredencialesDemo from '../components/sistema/CredencialesDemo.jsx';
+import { MODO_DEMO } from '../config/demo.js';
 
 /* Acceso del ÁREA ADMINISTRATIVA. Panel dividido: a la izquierda la marca sobre Espresso con
    una ilustración plana cálida (Terracota/Ocre/Alabastro); a la derecha el formulario sobre blanco. */
@@ -65,6 +67,7 @@ export default function LoginPage() {
   const [enviando, setEnviando] = useState(false);
   const refUsuario = useRef(null);
   const refPassword = useRef(null);
+  const refBoton = useRef(null);
 
   useEffect(() => {
     document.title = 'Iniciar sesión · artesa';
@@ -78,6 +81,11 @@ export default function LoginPage() {
     ref?.current?.focus();
   }
   const limpiar = () => { if (error) { setError(''); setInvalido(null); } };
+  // Demo pública: rellena el acceso con un usuario de prueba y deja el foco en "Ingresar".
+  const usarCredencialDemo = (usuarioDemo, contrasenaDemo) => {
+    setUsername(usuarioDemo); setPassword(contrasenaDemo); limpiar();
+    refBoton.current?.focus();
+  };
 
   async function manejarEnvio(e) {
     e.preventDefault();
@@ -159,11 +167,13 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <button type="submit" disabled={enviando || cargando} aria-busy={enviando || undefined}
+              <button ref={refBoton} type="submit" disabled={enviando || cargando} aria-busy={enviando || undefined}
                 className="btn-primary btn-lg mt-7 w-full">
                 {enviando ? <><HiloSpinner /> Ingresando…</> : <>Ingresar</>}
               </button>
             </form>
+
+            {MODO_DEMO && <CredencialesDemo onUsar={usarCredencialDemo} />}
           </div>
         </div>
 

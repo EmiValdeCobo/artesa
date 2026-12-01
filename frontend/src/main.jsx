@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { AlertProvider } from './components/feedback/AlertProvider.jsx';
 import ErrorBoundary from './components/feedback/ErrorBoundary.jsx';
+import AvisoServidorDespertando from './components/feedback/AvisoServidorDespertando.jsx';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <AuthProvider>
           <AlertProvider><App /></AlertProvider>
+          <AvisoServidorDespertando />
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
