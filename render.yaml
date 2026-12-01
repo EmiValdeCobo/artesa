@@ -1,0 +1,48 @@
+# Blueprint de Render para la API de la demo pública (plan gratuito).
+# Render → New → Blueprint → este repositorio. Pasos completos en el README:
+# "Desplegar la demo gratis". La base vive en Neon; el frontend, en Vercel o Netlify.
+services:
+  - type: web
+    name: artesa-api
+    runtime: node
+    plan: free
+    # Misma zona que la base de Neon (AWS us-east-2, Ohio) para bajar la latencia.
+    region: ohio
+    # El plan gratuito no tiene "pre-deploy": las migraciones pendientes se aplican en el build
+    # con el rol dueño de la base (DATABASE_ADMIN_URL). Si no hay pendientes, no hace nada.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm db:migrate
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Rol restringido web_user (lo usa la API). Cadena de Neon con ?sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      # Rol dueño de Neon (neondb_owner): solo para db:migrate durante el build.
+      - key: DATABASE_ADMIN_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      # URL pública del frontend (varias, separadas por coma). Sin "/" al final.
+      - key: CORS_ORIGIN
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      # lax si el frontend llama a /api por el rewrite de Vercel/Netlify (recomendado);
+      # none solo si el frontend llama directo a onrender.com (VITE_API_URL absoluta).
+      - key: COOKIE_SAMESITE
+        value: lax
+      # Proxies delante de Express: 2 = rewrite de Vercel/Netlify + proxy de Render (recomendado);
+      # 1 = solo el proxy de Render (frontend llamando directo a onrender.com).
+      - key: TRUST_PROXY
+        value: "2"
+      # Permite arrancar con los usuarios demo (contraseña conocida). Solo para la demo.
+      - key: DEMO_MODE
+        value: "true"

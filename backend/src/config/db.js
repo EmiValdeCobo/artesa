@@ -15,6 +15,9 @@ const opciones = {
   dialect: 'postgres',
   logging: false,
   timezone: '+00:00',
+  // Neon (y la mayoría de PostgreSQL gestionados) exige TLS. Sequelize no traduce el ?sslmode de la URL,
+  // por eso se pasa explícito; el certificado se valida (rejectUnauthorized) contra las CA públicas.
+  ...(env.databaseSsl ? { dialectOptions: { ssl: { rejectUnauthorized: true } } } : {}),
 };
 
 export const sequelize = env.database

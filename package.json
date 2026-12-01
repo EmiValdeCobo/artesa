@@ -11,6 +11,7 @@
     "dev:backend": "pnpm --filter artesa-backend dev",
     "dev:frontend": "pnpm --filter artesa-frontend dev",
     "build": "pnpm -r build",
+    "db:init": "node scripts/db.js init",
     "db:migrate": "node scripts/db.js migrate",
     "db:seed": "node scripts/db.js seed",
     "seed:reset": "pnpm --filter artesa-backend seed:reset",

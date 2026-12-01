@@ -33,6 +33,24 @@ function parseCookieSecure(valor, esProduccion) {
   return esProduccion;
 }
 
+// CORS_ORIGIN admite varios orígenes separados por coma (p. ej. el dominio de Vercel y localhost).
+// Se quita la "/" final porque el navegador envía el Origin sin ella.
+export function parseOrigenes(valor) {
+  const origenes = String(valor || 'http://localhost:5173')
+    .split(',')
+    .map((origen) => origen.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return origenes.length === 1 ? origenes[0] : origenes;
+}
+
+// SSL hacia PostgreSQL: obligatorio en Neon y otros servicios gestionados. Se activa con DB_SSL=true
+// o si la URL de conexión ya pide sslmode=require/verify-*. En local (Docker) queda desactivado.
+export function requiereSsl(valor, ...urls) {
+  if (valor === 'true') return true;
+  if (valor === 'false') return false;
+  return urls.some((url) => /[?&]sslmode=(require|verify-ca|verify-full)\b/i.test(url || ''));
+}
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProduction = nodeEnv === 'production';
 const isTest = nodeEnv === 'test';
@@ -52,9 +70,12 @@ export const env = {
   } : null,
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  databaseSsl: requiereSsl(process.env.DB_SSL, process.env.DATABASE_URL, process.env.DATABASE_ADMIN_URL),
+  corsOrigin: parseOrigenes(process.env.CORS_ORIGIN),
   cookieSecure: parseCookieSecure(process.env.COOKIE_SECURE, isProduction),
   cookieSameSite: process.env.COOKIE_SAMESITE || 'lax',
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   morganFormat: process.env.MORGAN_FORMAT || (isProduction ? 'combined' : 'dev'),
+  // Demo pública: permite arrancar en producción con los usuarios semilla (contraseña conocida).
+  modoDemo: process.env.DEMO_MODE === 'true',
 };
